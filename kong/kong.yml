@@ -1,0 +1,58 @@
+_format_version: "3.0"
+_transform: true
+
+# Reference only: merge into the existing gateway config, never replace it wholesale.
+# Replace the example host, secret and key; align the upstream with APP_NETWORK_ALIAS.
+services:
+  - name: products-service
+    url: http://products-api:8000
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Request-ID
+          generator: uuid
+          echo_downstream: true
+    routes:
+      - name: products
+        hosts: [products.example.test]
+        paths: ["~^/api/v1/products(?:/|$)"]
+        strip_path: false
+        plugins:
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 262144
+              size_unit: bytes
+              require_content_length: false
+          - name: key-auth
+            config:
+              key_names: [apikey]
+              key_in_query: false
+              key_in_body: false
+              hide_credentials: true
+          - name: acl
+            config:
+              allow: ["products:write", "products:read"]
+              hide_groups_header: false
+          - name: request-transformer
+            config:
+              remove:
+                headers: [X-Gateway-Secret]
+              add:
+                headers: ["X-Gateway-Secret:__GATEWAY_SHARED_SECRET__"]
+      - name: health
+        hosts: [products.example.test]
+        paths: ["~^/health/(?:live|ready)$"]
+        strip_path: false
+      - name: documentation
+        hosts: [products.example.test]
+        paths: ["~^/docs(?:/|$)", '~^/openapi\.json$', "~^/redoc$"]
+        strip_path: false
+
+consumers:
+  - username: example-products-writer
+    custom_id: example-service-account
+    keyauth_credentials:
+      - key: __KONG_DEMO_API_KEY__
+    acls:
+      - group: "products:write"
+

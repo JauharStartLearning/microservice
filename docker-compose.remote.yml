@@ -1,0 +1,15 @@
+# Optional override when Kong/MariaDB are reached through private host addresses.
+# Requires Docker Compose 2.24.4+; enable explicitly with -f after docker-compose.yml.
+services:
+  migrate:
+    networks: !override [runtime]
+  app:
+    networks: !override [runtime]
+    ports:
+      - target: 8000
+        published: "${APP_BIND_PORT:-8000}"
+        host_ip: "${APP_BIND_IP:?Set APP_BIND_IP to the app host private or VPN IP}"
+        protocol: tcp
+
+networks: !override
+  runtime:

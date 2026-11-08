@@ -1,0 +1,18 @@
+name: starterkitfastapi-test
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: starter_test
+      MARIADB_USER: test
+      MARIADB_PASSWORD: test-password
+      MARIADB_ROOT_PASSWORD: test-root-password
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--wait-timeout=600", "--default-time-zone=+00:00"]
+    ports: ["127.0.0.1:3307:3306"]
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
