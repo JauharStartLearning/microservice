@@ -13,3 +13,11 @@ htmlcov/
 .DS_Store
 *.egg-info/
 .artifacts/
+
+# Local Graphify and agent tooling
+/graphify-out/
+/.graphifyignore
+/.agents/
+/.codex/
+/skills-lock.json
+/AGENTS.md
